@@ -1,0 +1,97 @@
+# Nano Banana 3D
+
+An agent skill that turns one Nano Banana 3 image into a textured, game-ready 3D model in Blender.
+
+![Three renders of a teal and brass lantern with a glowing glass chamber](docs/renders.jpg)
+
+## The idea
+
+Nano Banana 3 can draw an object from several sides at once. Your coding agent can write code. This skill puts the two together.
+
+1. **Nano Banana 3 draws** the object on a single sheet: front, right, back and left, with no perspective.
+2. **A script measures** the sheet. It cuts out the four views, adds pixel rulers, samples the colours and rejects the sheet if the views disagree.
+3. **The agent builds** the model by writing a short Blender script, reading every coordinate off those rulers.
+4. **Blender bakes** the textures, exports FBX and GLB, and renders the result so the agent can compare it with the drawing and fix what is off.
+
+No image-to-3D model is involved. The mesh comes out of readable Python, so every part has a name, the triangle count stays low, and "make the knob bigger" is a one-line change.
+
+## From sheet to model
+
+This is the sheet Nano Banana drew for the example, on the first attempt:
+
+<img src="docs/grid.jpg" width="460" alt="Four orthographic views of the lantern in a two by two grid">
+
+The renders at the top are what came out the other end: 4,636 triangles and one set of 1024 px textures.
+
+![Albedo, roughness, metalness and glow texture maps of the lantern](docs/maps.jpg)
+
+You can [download the GLB](docs/lantern.glb) or read the [script that built it](examples/lantern/lantern.py).
+
+The drawing was not perfect. Its front and side views showed the bars around the glass in different places. A cage of six bars was the one layout that fit all four views, so that is what the script builds. Check your own sheet for the same thing before you build.
+
+## Install
+
+The repository is the skill. Clone it into your agent's skills folder:
+
+```sh
+git clone https://github.com/MateuszJuszczyk/nano-banana-3d ~/.claude/skills/3d-model
+```
+
+That path is for Claude Code. Other agents that read `SKILL.md` files work the same way with their own folder.
+
+You also need:
+
+- **Blender 5.x**, available as `blender` on the command line. Tested with 5.2.3 LTS. There is nothing to `pip install`.
+- **Nano Banana 3**, through your agent's image tool, the Gemini app, Google AI Studio or the Gemini API.
+
+Then ask for what you want:
+
+> Make me a 3D model of a chunky sci-fi welding torch for my game.
+
+## Try the example without an agent
+
+The lantern sheet is in the repository, so you can run both steps yourself:
+
+```sh
+git clone https://github.com/MateuszJuszczyk/nano-banana-3d
+cd nano-banana-3d
+
+blender -b --factory-startup --python scripts/slice.py -- examples/lantern
+blender -b --factory-startup --python examples/lantern/lantern.py -- examples/lantern
+```
+
+The build takes under a minute on an Apple silicon Mac.
+
+## What you get
+
+| File | What it is |
+| --- | --- |
+| `<name>.glb`, `<name>.fbx` | The model with its textures embedded |
+| `albedo.png`, `roughness.png`, `metalness.png` | PBR maps, 1024 px by default |
+| `emissive.png`, `emissive_color.png` | Glow mask and coloured glow, only if something is lit |
+| `render_hero.png`, `render_side.png`, `render_rear.png` | Studio renders for checking the result |
+| `gameready.json` | Triangle count, size and the list of maps |
+
+## What's inside
+
+| Path | What it does |
+| --- | --- |
+| [`SKILL.md`](SKILL.md) | The workflow the agent follows, with the quality bar for each step |
+| [`views-brief.md`](views-brief.md) | The image prompt, and how to design the sides you would otherwise forget |
+| [`scripts/slice.py`](scripts/slice.py) | Cuts the sheet into measured views and checks that they agree |
+| [`scripts/kit.py`](scripts/kit.py) | Modelling helpers, painted metal, bare metal, rubber and glow materials, baking, export and renders |
+| [`examples/lantern/`](examples/lantern) | A complete model to copy the structure from |
+
+## Where it works best
+
+It suits hard-surface things: props, hand tools, machines, vehicles, furniture. These are built from turned shapes, extruded outlines and boxes, which is what the helpers do well.
+
+It is the wrong tool for characters, animals and cloth. It also does not rig or animate anything.
+
+## Credits
+
+Drawing all views of an object in one image comes from a thread by Rikard Lindström (`@rikard_io`).
+
+## License
+
+[MIT](LICENSE)
