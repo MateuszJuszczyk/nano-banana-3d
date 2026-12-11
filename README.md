@@ -86,7 +86,11 @@ The build takes under a minute on an Apple silicon Mac.
 
 It suits hard-surface things: props, hand tools, machines, vehicles, furniture. These are built from turned shapes, extruded outlines and boxes, which is what the helpers do well.
 
-It is the wrong tool for characters, animals and cloth. It also does not rig or animate anything.
+Simple, stylised characters work too. This crew of seven was built the same way, from turned bodies and hard hats, tube arms and legs, and a few small details:
+
+![Seven round cartoon workers in different coloured hard hats, each carrying a tray](docs/characters.jpg)
+
+Realistic characters, animals and cloth are the wrong job for it, because they need sculpting. It also does not rig or animate anything.
 
 ## Credits
 
