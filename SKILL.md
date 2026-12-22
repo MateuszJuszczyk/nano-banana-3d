@@ -45,6 +45,8 @@ It bakes `albedo.png`, `roughness.png`, `metalness.png` (plus an `emissive.png` 
 
 ### Characters and cloth
 
+When the user asks for accurate, realistic or close-up quality, follow [`accurate.md`](accurate.md) instead of this section.
+
 For people, cloth, hair and anything else without hard edges, sculpt with [`scripts/sculpt.py`](scripts/sculpt.py) and copy the structure of [`examples/wizard/wizard.py`](examples/wizard/wizard.py).
 
 - Ask for a photo turnaround: arms slightly away from the body, no held props, the same height in every tile. Photo backdrops have gradients and shadows that `slice.py` rejects; use `uv run <skill>/scripts/cut.py <work>/<name>` instead and read coordinates off `cut/*_grid.png`.

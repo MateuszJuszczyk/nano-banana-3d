@@ -138,7 +138,7 @@ def _rot(rot):
     return Z @ Y @ X
 
 
-def photo(name, folder, sheet, placement, views, roughness, suffix="fill", tint=1.0, sharp=5, side=1.0, side_from=None, overlay=None):
+def photo(name, folder, sheet, placement, views, roughness, suffix="fill", tint=1.0, sharp=5, side=1.0, side_from=None, overlay=None, relief=0.0, weave=0.0):
     """Material that projects the cut photos along their own axes and blends them by surface direction.
 
     placement: view -> (centre column, 1 or -1 for the image direction, top row, bottom row of the figure).
@@ -146,7 +146,7 @@ def photo(name, folder, sheet, placement, views, roughness, suffix="fill", tint=
     side: weight of the profile photos. side_from: (x0, x1) pixels from the centre where they fade in.
     overlay(tree, colour, position) may return a new colour, e.g. for a trim band."""
     m = kit._new_material(name); t = m.node_tree; bsdf = t.nodes["Principled BSDF"]
-    S = sheet.scale; tall = placement["front"][3] - placement["front"][2]
+    S = sheet.scale; tall = sheet.length_px
     geo = t.nodes.new("ShaderNodeNewGeometry")
     p = t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(geo.outputs["Position"], p.inputs[0])
     n = t.nodes.new("ShaderNodeSeparateXYZ"); t.links.new(geo.outputs["Normal"], n.inputs[0])
@@ -179,5 +179,14 @@ def photo(name, folder, sheet, placement, views, roughness, suffix="fill", tint=
     if overlay:
         base = overlay(t, base, p.outputs)
     t.links.new(base, bsdf.inputs["Base Color"])
+    if relief or weave:  # wrinkles, pores and cloth grain become real relief: brighter is higher, in pixels
+        grey = t.nodes.new("ShaderNodeRGBToBW"); t.links.new(base, grey.inputs[0])
+        height = M("MULTIPLY", M("POWER", grey.outputs[0], 0.45), relief)
+        if weave:
+            noise = t.nodes.new("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value = 0.45 / S; noise.inputs["Detail"].default_value = 3
+            t.links.new(geo.outputs["Position"], noise.inputs["Vector"])
+            height = M("ADD", height, M("MULTIPLY", noise.outputs[0], weave))
+        bump = t.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 1; bump.inputs["Distance"].default_value = S
+        t.links.new(height, bump.inputs["Height"]); t.links.new(bump.outputs[0], bsdf.inputs["Normal"])
     bsdf.inputs["Roughness"].default_value = roughness; bsdf.inputs["Metallic"].default_value = 0
     return m

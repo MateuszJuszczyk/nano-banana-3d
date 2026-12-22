@@ -4,15 +4,15 @@
 # ///
 """Cut a standing figure out of a 2 x 2 photo sheet whose backdrop is not perfectly flat.
 
-uv run cut.py <folder with grid.png or grid.jpg>
+uv run cut.py <folder with grid.png or grid.jpg> [other sheet in it] [output folder name]
 Writes cut/<view>.png, _mask.png, _fill.png (colour bled past the edge) and _grid.png (ruled, outline in red).
 """
 import sys, json, numpy as np
 from pathlib import Path
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
-folder=Path(sys.argv[1]); sheet=next(p for p in (folder/"grid.png",folder/"grid.jpg") if p.exists())
-im=np.asarray(Image.open(sheet).convert("RGB")).astype(np.float32); out=folder/"cut"; out.mkdir(exist_ok=True)
+folder=Path(sys.argv[1]); sheet=folder/sys.argv[2] if len(sys.argv)>2 else next(p for p in (folder/"grid.png",folder/"grid.jpg") if p.exists())
+im=np.asarray(Image.open(sheet).convert("RGB")).astype(np.float32); out=folder/(sys.argv[3] if len(sys.argv)>3 else "cut"); out.mkdir(exist_ok=True)
 H,W,_=im.shape; m=8; half=H//2; info={}
 for n,(r,c) in {"front":(0,0),"right":(0,1),"back":(1,0),"left":(1,1)}.items():
     t=im[r*half+(m if r else 0):r*half+half-(0 if r else m), c*half+(m if c else 0):c*half+half-(0 if c else m)]

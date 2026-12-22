@@ -424,6 +424,7 @@ class Sheet:
     def __init__(self, length, length_px, middle_u, base_v):
         global grain_default, model_length
         self.scale = length / length_px
+        self.length_px = length_px
         self.middle = middle_u
         self.base = base_v
         model_length = float(length)

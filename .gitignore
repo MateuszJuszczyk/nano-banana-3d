@@ -7,4 +7,6 @@ __pycache__/
 examples/*/*
 !examples/*/grid.png
 !examples/*/grid.jpg
+!examples/*/close.jpg
+!examples/*/face.jpg
 !examples/*/*.py
