@@ -82,8 +82,12 @@ The build takes under a minute on an Apple silicon Mac.
 | [`scripts/kit.py`](scripts/kit.py) | Modelling helpers, painted metal, bare metal, rubber and glow materials, baking, export and renders |
 | [`scripts/sculpt.py`](scripts/sculpt.py) | Sculpts organic shapes and projects the photos onto them |
 | [`scripts/cut.py`](scripts/cut.py) | Cuts a person out of a photo sheet whose backdrop is not flat |
+| [`accurate.md`](accurate.md) | The close-up workflow for realistic characters |
+| [`scripts/hair.py`](scripts/hair.py) | Grows hair and beard strands over a sculpted shape |
+| [`scripts/bake.py`](scripts/bake.py) | Bakes accurate-mode parts into textures and exports them |
 | [`examples/lantern/`](examples/lantern) | A complete prop to copy the structure from |
 | [`examples/wizard/`](examples/wizard) | A complete sculpted character |
+| [`examples/wizard-accurate/`](examples/wizard-accurate) | The same wizard in accurate mode |
 
 ## Where it works best
 
@@ -105,7 +109,25 @@ uv run examples/wizard/photos.py
 blender -b --factory-startup --python examples/wizard/wizard.py -- examples/wizard
 ```
 
-Know the limits before you start. A character takes several rounds of fixes, not one. The face is soft up close, because it is only about 100 pixels wide on the sheet, and long hair comes out as thick locks. At 117,902 triangles the wizard is far heavier than a game prop, so lower the triangle counts in the script for real-time use. The skill does not rig or animate anything.
+Know the limits before you start. A character takes several rounds of fixes, not one. In the normal workflow the face is soft up close, because it is only about 100 pixels wide on the sheet, and long hair comes out as thick locks. At 117,902 triangles the wizard is far heavier than a game prop, so lower the triangle counts in the script for real-time use. The skill does not rig or animate anything.
+
+### Accurate mode
+
+For a character seen up close, there is a slower, heavier workflow in [`accurate.md`](accurate.md). Nano Banana 3 draws three sheets of the same person: full body, head and shoulders, and one face macro. The hair and beard become separate strands, and the wrinkles, pores and cloth grain become relief that reacts to light.
+
+![The wizard from the normal workflow on the left, and from accurate mode in the middle and in close-up on the right](docs/accurate.jpg)
+
+Left: the normal workflow. Middle and right: accurate mode. Ask your agent for an accurate or close-up quality model to use it, or build this one yourself:
+
+```sh
+uv run scripts/cut.py examples/wizard-accurate
+uv run scripts/cut.py examples/wizard-accurate close.jpg cut-close
+uv run examples/wizard-accurate/photos.py
+blender -b --factory-startup --python examples/wizard-accurate/wizard.py -- examples/wizard-accurate
+blender -b examples/wizard-accurate/parts.blend --python scripts/bake.py -- examples/wizard-accurate/export wizard
+```
+
+It is meant for renders and films, not games: this wizard has about 1.86 million triangles, and the GLB is 157 MB. It is not a perfect likeness either. The generated views disagree in small ways, the strands look a little thick in extreme close-up, and every new character needs its own registration and several rounds of fixes. So far it has been tested on this one wizard.
 
 ## Credits
 
