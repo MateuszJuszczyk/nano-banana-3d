@@ -13,7 +13,7 @@ Nano Banana 3 can draw an object from several sides at once. Your coding agent c
 3. **The agent builds** the model by writing a short Blender script, reading every coordinate off those rulers.
 4. **Blender bakes** the textures, exports FBX and GLB, and renders the result so the agent can compare it with the drawing and fix what is off.
 
-No image-to-3D model is involved. The mesh comes out of readable Python, so every part has a name, the triangle count stays low, and "make the knob bigger" is a one-line change.
+No image-to-3D model is involved. For props, the mesh comes out of readable Python, so every part has a name, the triangle count stays low, and "make the knob bigger" is a one-line change.
 
 ## From sheet to model
 
@@ -41,7 +41,7 @@ That path is for Claude Code. Other agents that read `SKILL.md` files work the s
 
 You also need:
 
-- **Blender 5.x**, available as `blender` on the command line. Tested with 5.2.3 LTS. There is nothing to `pip install`.
+- **Blender 5.x**, available as `blender` on the command line. Tested with 5.2.3 LTS. There is nothing to `pip install` for props.
 - **Nano Banana 3**, through your agent's image tool, the Gemini app, Google AI Studio or the Gemini API.
 
 Then ask for what you want:
@@ -80,7 +80,10 @@ The build takes under a minute on an Apple silicon Mac.
 | [`views-brief.md`](views-brief.md) | The image prompt, and how to design the sides you would otherwise forget |
 | [`scripts/slice.py`](scripts/slice.py) | Cuts the sheet into measured views and checks that they agree |
 | [`scripts/kit.py`](scripts/kit.py) | Modelling helpers, painted metal, bare metal, rubber and glow materials, baking, export and renders |
-| [`examples/lantern/`](examples/lantern) | A complete model to copy the structure from |
+| [`scripts/sculpt.py`](scripts/sculpt.py) | Sculpts organic shapes and projects the photos onto them |
+| [`scripts/cut.py`](scripts/cut.py) | Cuts a person out of a photo sheet whose backdrop is not flat |
+| [`examples/lantern/`](examples/lantern) | A complete prop to copy the structure from |
+| [`examples/wizard/`](examples/wizard) | A complete sculpted character |
 
 ## Where it works best
 
@@ -90,7 +93,19 @@ Simple, stylised characters work too. This crew of seven was built the same way,
 
 ![Seven round cartoon workers in different coloured hard hats, each carrying a tray](docs/characters.jpg)
 
-Realistic characters, animals and cloth are the wrong job for it, because they need sculpting. It also does not rig or animate anything.
+Realistic characters work through sculpting. Claude Opus 5.6 built this wizard from one Nano Banana 3 sheet. The body, cloth and beard are Python shapes blended together, and the four photos are projected back onto the mesh as its texture:
+
+![A bearded wizard in a blue robe and pointed hat, shown from the front, close up and from behind](docs/wizard.jpg)
+
+To build him yourself (this also needs [uv](https://docs.astral.sh/uv/), which fetches the image libraries):
+
+```sh
+uv run scripts/cut.py examples/wizard
+uv run examples/wizard/photos.py
+blender -b --factory-startup --python examples/wizard/wizard.py -- examples/wizard
+```
+
+Know the limits before you start. A character takes several rounds of fixes, not one. The face is soft up close, because it is only about 100 pixels wide on the sheet, and long hair comes out as thick locks. At 117,902 triangles the wizard is far heavier than a game prop, so lower the triangle counts in the script for real-time use. The skill does not rig or animate anything.
 
 ## Credits
 

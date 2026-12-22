@@ -1,6 +1,6 @@
 ---
 name: 3d-model
-description: Build game-ready 3D models from Nano Banana 3 reference views, finished in Blender. Use when the user wants a 3D model, prop, vehicle or game asset, or mentions Nano Banana for 3D.
+description: Build game-ready 3D models from Nano Banana 3 reference views, finished in Blender. Use when the user wants a 3D model, prop, vehicle, character or game asset, or mentions Nano Banana for 3D.
 ---
 
 # 3d-model
@@ -42,6 +42,16 @@ blender -b --factory-startup --python <work>/<name>.py -- <work>/<name>
 ```
 
 It bakes `albedo.png`, `roughness.png`, `metalness.png` (plus an `emissive.png` mask and its coloured `emissive_color.png` when any part glows) with clean UV island margins, exports FBX and GLB, writes `gameready.json`, and renders `render_hero.png`, `render_side.png` and `render_rear.png`.
+
+### Characters and cloth
+
+For people, cloth, hair and anything else without hard edges, sculpt with [`scripts/sculpt.py`](scripts/sculpt.py) and copy the structure of [`examples/wizard/wizard.py`](examples/wizard/wizard.py).
+
+- Ask for a photo turnaround: arms slightly away from the body, no held props, the same height in every tile. Photo backdrops have gradients and shadows that `slice.py` rejects; use `uv run <skill>/scripts/cut.py <work>/<name>` instead and read coordinates off `cut/*_grid.png`.
+- One `Clay` per material. `loft` for torso, robe and sleeves, `ball` for masses, `tube` for fingers, locks and brows, `op="sub"` for sockets and openings, `ripple` for strands. Use a fine step (about 1 px) for the face and hands, 2 px or more for cloth.
+- `sculpt.photo` paints each part with the photos. Give a part its own cleaned photo when something else covers it (`examples/wizard/photos.py` removes hands from the robe and cloth from the hair), or that thing gets printed on it.
+- Keep thin, sharp-edged parts such as a hat brim in `kit.lathe`; clay makes their edges ragged.
+- Merge with `kit.join(name, sculpted=True)`. Render the front, both sides, the back and a head close-up after every change, once with textures and once in plain clay.
 
 ## 4. Check
 

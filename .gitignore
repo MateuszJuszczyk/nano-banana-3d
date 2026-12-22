@@ -6,4 +6,5 @@ __pycache__/
 # Everything a run writes next to a sheet and its script.
 examples/*/*
 !examples/*/grid.png
+!examples/*/grid.jpg
 !examples/*/*.py

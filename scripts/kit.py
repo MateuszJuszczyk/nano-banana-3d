@@ -567,7 +567,8 @@ def _strip_buried_faces(parts):
         print(f"STRIPPED {removed} buried faces")
 
 
-def join(name):
+def join(name, sculpted=False):
+    """Merge every part. sculpted=True is for Clay parts: all smooth, no buried-face search (slow on dense meshes)."""
     bpy.ops.object.select_all(action="DESELECT")
     parts = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     for part in parts:
@@ -578,7 +579,8 @@ def join(name):
         if "decal" not in part.data.uv_layers:
             part.data.uv_layers.new(name="decal")
         part.select_set(False)
-    _strip_buried_faces(parts)
+    if not sculpted:
+        _strip_buried_faces(parts)
     parts = [p for p in parts if len(p.data.polygons) > 0]
     for part in parts:
         part.select_set(True)
@@ -587,7 +589,9 @@ def join(name):
     model = bpy.context.active_object
     model.name = name
     model.data.name = name
-    model.data.set_sharp_from_angle(angle=math.radians(38))
+    model.data.validate()
+    if not sculpted:
+        model.data.set_sharp_from_angle(angle=math.radians(38))
     for polygon in model.data.polygons:
         polygon.use_smooth = True
     return model
@@ -700,7 +704,7 @@ def _emissive_colour(albedo, mask, name):
     return image
 
 
-def finish(model, out, size=1024, render_views=True):
+def finish(model, out, size=1024, render_views=True, samples=48):
     """Unwrap cleanly, bake PBR maps (albedo, roughness, metalness, optional emissive), export and render."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -729,10 +733,18 @@ def finish(model, out, size=1024, render_views=True):
         rotate=True,
     )
     bpy.ops.object.mode_set(mode="OBJECT")
+    # With thousands of islands the margins alone overflow the atlas and the bake comes out black.
+    if max(max(loop.uv) for loop in mesh.uv_layers.active.data) > 1.0:
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(
+            angle_limit=math.radians(66), island_margin=0.0012, scale_to_bounds=False
+        )
+        bpy.ops.object.mode_set(mode="OBJECT")
 
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = 48
+    scene.cycles.samples = samples
     scene.world = bpy.data.worlds.new("bake")
 
     max_emissive = _max_emissive_strength(model)
@@ -802,8 +814,10 @@ def finish(model, out, size=1024, render_views=True):
     mesh.materials.append(material)
     for polygon in mesh.polygons:
         polygon.material_index = 0
-    if "decal" in mesh.uv_layers:
-        mesh.uv_layers.remove(mesh.uv_layers["decal"])
+    # Keep only the atlas: leftover layers (decals, Blender primitives) would be read instead of it.
+    for layer_name in [layer.name for layer in mesh.uv_layers if layer.name != "atlas"]:
+        mesh.uv_layers.remove(mesh.uv_layers[layer_name])
+    mesh.uv_layers["atlas"].active_render = True
 
     bpy.ops.object.select_all(action="DESELECT")
     model.select_set(True)
